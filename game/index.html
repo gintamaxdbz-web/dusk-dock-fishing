@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dusk Dock Fishing</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" width="1280" height="720" aria-label="Dusk Dock Fishing game canvas"></canvas>
+
+  <header id="hud">
+    <div id="title">DUSK DOCK <span>FISHING</span></div>
+    <div class="hud-stat" id="hud-clock">Day 1 · 06:00 · Dawn</div>
+    <div class="hud-stat" id="hud-caught">Caught 0</div>
+    <div class="hud-stat" id="hud-coins">Coins 40</div>
+    <div class="hud-stat gold" id="hud-worth">Day worth 0c</div>
+    <nav id="hud-buttons">
+      <button id="btn-shop" type="button">Shop <kbd>B</kbd></button>
+      <button id="btn-log" type="button">Catch Log <kbd>L</kbd></button>
+      <button id="btn-help" type="button">Help <kbd>H</kbd></button>
+      <button id="btn-sound" type="button">Sound <kbd>M</kbd></button>
+    </nav>
+  </header>
+
+  <section id="tackle" aria-label="Spot and bait">
+    <div class="panel-label">Fishing spot <span>keys 1–4</span></div>
+    <div id="spots"></div>
+    <div class="panel-label">Bait <span>Q / E to cycle</span></div>
+    <div id="baits"></div>
+    <div id="gear-line"></div>
+  </section>
+
+  <section id="meter-box" aria-label="Cast and tension meter">
+    <div id="prompt">Move the mouse to aim, hold SPACE or mouse to charge your cast.</div>
+    <div id="meter"><div id="meter-sweet"></div><div id="meter-fill"></div><div id="meter-label"></div></div>
+    <div id="fight-line"></div>
+  </section>
+
+  <aside id="log-panel" class="hidden" aria-label="Catch log">
+    <h2>Catch Log</h2>
+    <div id="log-entries"></div>
+    <div id="log-total"></div>
+  </aside>
+
+  <section id="catch-card" class="hidden" aria-label="Catch result">
+    <div id="catch-rarity">Common</div>
+    <h2 id="catch-name">Bluegill</h2>
+    <div id="catch-stats"></div>
+    <div id="catch-count"></div>
+    <button id="btn-keep" type="button">Keep it — cast again</button>
+  </section>
+
+  <section id="shop" class="hidden" aria-label="Tackle shop">
+    <h2>Dawnlight Tackle Shop</h2>
+    <p id="shop-sub">Sell the day's catch, stock bait, upgrade your gear.</p>
+    <div id="shop-body"></div>
+    <button id="btn-close-shop" type="button">Back to the dock <kbd>B</kbd></button>
+  </section>
+
+  <section id="help" class="hidden" aria-label="How to play">
+    <h2>How to fish</h2>
+    <ul>
+      <li><b>Aim</b> with the mouse. Deeper water and the right spot, bait and hour draw bigger fish.</li>
+      <li><b>Hold SPACE or mouse</b> to charge, release inside the green sweet spot to land on your mark.</li>
+      <li><b>Watch the bobber.</b> Small dips are nibbles — wait. When it plunges with a <b>!</b>, press SPACE fast to hook.</li>
+      <li><b>Fight:</b> hold to reel, release to let it run. Keep tension in the green: red snaps the line, slack lets the hook slip.</li>
+      <li><b>Lean</b> with <b>A / D</b> toward the way the fish surges to ease the tension.</li>
+      <li><b>Sell</b> your catch in the shop (<b>B</b>), buy bait and gear, and beat yesterday's day worth.</li>
+    </ul>
+    <button id="btn-close-help" type="button">Got it</button>
+  </section>
+
+  <section id="day-end" class="hidden" aria-label="End of day summary">
+    <h2 id="day-end-title">Day 1 done</h2>
+    <div id="day-end-stats"></div>
+    <button id="btn-next-day" type="button">Start the next dawn</button>
+  </section>
+
+  <div id="toast" class="hidden" role="status"></div>
+  <p id="sr-status" role="status" aria-live="polite"></p>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

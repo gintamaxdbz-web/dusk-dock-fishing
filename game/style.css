@@ -1,0 +1,349 @@
+/* Dusk Dock Fishing — warm dockside panels over the painted scene. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #101826;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  color: #f4ecd9;
+}
+
+#stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  margin: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  box-shadow: 0 18px 70px rgba(0, 0, 0, 0.6);
+}
+
+#game {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.hidden { display: none !important; }
+
+kbd {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 0.78em;
+  font-family: inherit;
+}
+
+button {
+  font-family: inherit;
+  font-weight: 700;
+  color: #f4ecd9;
+  background: rgba(38, 52, 66, 0.88);
+  border: 1px solid rgba(244, 236, 217, 0.35);
+  border-radius: 9px;
+  padding: 6px 11px;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.12s;
+}
+button:hover { background: rgba(62, 84, 102, 0.95); transform: translateY(-1px); }
+button:active { transform: translateY(0); }
+button:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+/* ---------- top HUD ---------- */
+#hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: linear-gradient(rgba(16, 24, 38, 0.78), rgba(16, 24, 38, 0.34) 78%, transparent);
+  pointer-events: none;
+}
+#hud button { pointer-events: auto; }
+
+#title {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #ffe9b8;
+  text-shadow: 0 2px 0 rgba(90, 46, 16, 0.9), 0 4px 14px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+#title span { color: #ffb36a; }
+
+.hud-stat {
+  background: rgba(18, 28, 42, 0.72);
+  border: 1px solid rgba(244, 236, 217, 0.28);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 15.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hud-stat.gold { color: #ffd88a; border-color: rgba(255, 216, 138, 0.55); }
+
+#hud-buttons { margin-left: auto; display: flex; gap: 7px; }
+#hud-buttons button { font-size: 14px; }
+
+/* ---------- spot / bait panel ---------- */
+#tackle {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  width: 262px;
+  background: rgba(20, 30, 44, 0.78);
+  border: 1px solid rgba(244, 236, 217, 0.3);
+  border-radius: 14px;
+  padding: 11px 12px 9px;
+  backdrop-filter: blur(3px);
+}
+.panel-label {
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #ffd88a;
+  margin: 2px 0 7px;
+  display: flex;
+  justify-content: space-between;
+}
+.panel-label span { color: rgba(244, 236, 217, 0.62); letter-spacing: 0.4px; text-transform: none; font-weight: 600; }
+
+#spots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
+.spot-chip {
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.2;
+  padding: 7px 8px;
+  border-left: 5px solid #888;
+  white-space: nowrap;
+}
+.spot-chip.active { background: rgba(122, 84, 40, 0.92); border-color: #ffd88a; }
+
+#baits { display: flex; gap: 6px; flex-wrap: wrap; }
+.bait-chip { font-size: 13px; padding: 6px 9px; }
+.bait-chip.active { background: rgba(122, 84, 40, 0.92); border-color: #ffd88a; }
+.bait-chip .count { color: #ffd88a; }
+
+#gear-line {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: rgba(244, 236, 217, 0.8);
+  border-top: 1px solid rgba(244, 236, 217, 0.18);
+  padding-top: 8px;
+}
+
+/* ---------- prompt + meter ---------- */
+#meter-box {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: 520px;
+  text-align: center;
+  pointer-events: none;
+}
+#prompt {
+  display: inline-block;
+  background: rgba(18, 28, 42, 0.8);
+  border: 1px solid rgba(244, 236, 217, 0.3);
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-size: 16.5px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  margin-bottom: 9px;
+}
+#meter {
+  position: relative;
+  height: 22px;
+  background: rgba(14, 22, 34, 0.82);
+  border: 1px solid rgba(244, 236, 217, 0.45);
+  border-radius: 999px;
+  overflow: hidden;
+}
+#meter-sweet {
+  position: absolute;
+  top: 0; bottom: 0;
+  background: rgba(110, 220, 130, 0.5);
+  border-left: 2px solid #8fe89e;
+  border-right: 2px solid #8fe89e;
+}
+#meter-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0%;
+  background: linear-gradient(90deg, #7fd08a, #ffd88a 62%, #e86a4a);
+  border-radius: 999px;
+}
+#meter-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+#fight-line {
+  margin-top: 7px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffe9b8;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+  min-height: 20px;
+}
+
+/* ---------- catch log ---------- */
+#log-panel {
+  position: absolute;
+  top: 64px;
+  right: 14px;
+  width: 272px;
+  max-height: 470px;
+  overflow: hidden;
+  background: rgba(22, 32, 46, 0.86);
+  border: 1px solid rgba(255, 216, 138, 0.45);
+  border-radius: 14px;
+  padding: 12px 14px;
+  backdrop-filter: blur(3px);
+}
+#log-panel h2, #shop h2, #help h2, #day-end h2 {
+  margin: 0 0 9px;
+  font-size: 20px;
+  letter-spacing: 0.6px;
+  color: #ffe9b8;
+}
+.log-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(244, 236, 217, 0.18);
+}
+.log-row .fish-name { font-weight: 800; }
+.log-row .fish-meta { color: rgba(244, 236, 217, 0.72); font-size: 12.5px; }
+.log-row .fish-value { color: #ffd88a; font-weight: 800; white-space: nowrap; }
+.log-empty { color: rgba(244, 236, 217, 0.65); font-size: 14px; padding: 6px 0; }
+#log-total {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffd88a;
+  line-height: 1.45;
+}
+
+/* ---------- catch card ---------- */
+#catch-card {
+  position: absolute;
+  right: 42px;
+  top: 150px;
+  width: 300px;
+  text-align: center;
+  background: linear-gradient(165deg, rgba(46, 58, 74, 0.94), rgba(24, 34, 50, 0.94));
+  border: 2px solid #ffd88a;
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+  animation: pop 0.32s ease-out;
+}
+@keyframes pop {
+  from { transform: scale(0.82) translateY(16px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+#catch-rarity {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+#catch-card h2 { margin: 3px 0 8px; font-size: 31px; color: #fff6df; }
+#catch-stats { font-size: 16px; line-height: 1.55; color: rgba(244, 236, 217, 0.92); }
+#catch-stats b { color: #ffd88a; }
+#catch-count { margin: 9px 0 13px; font-weight: 800; color: #8fe89e; }
+#btn-keep { background: #a8542c; border-color: #ffd88a; font-size: 15.5px; padding: 9px 16px; }
+#btn-keep:hover { background: #c96a3a; }
+
+/* ---------- shop / help / day end ---------- */
+#shop, #help, #day-end {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 640px;
+  max-height: 94%;
+  overflow: auto;
+  background: linear-gradient(165deg, rgba(40, 52, 68, 0.985), rgba(22, 32, 48, 0.985));
+  border: 2px solid rgba(255, 216, 138, 0.6);
+  border-radius: 18px;
+  padding: 16px 22px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+}
+#shop-sub { margin: -4px 0 8px; color: rgba(244, 236, 217, 0.78); font-size: 14.5px; }
+.shop-section {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #ffd88a;
+  margin: 11px 0 6px;
+}
+.shop-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 10px;
+  border: 1px solid rgba(244, 236, 217, 0.16);
+  border-radius: 11px;
+  margin-bottom: 5px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.shop-row .grow { flex: 1; }
+.shop-row .item-name { font-weight: 900; font-size: 15px; }
+.shop-row .item-note { font-size: 12.5px; color: rgba(244, 236, 217, 0.72); }
+.shop-row .price { color: #ffd88a; font-weight: 900; white-space: nowrap; }
+#btn-close-shop, #btn-close-help, #btn-next-day {
+  margin-top: 13px;
+  background: #a8542c;
+  border-color: #ffd88a;
+  font-size: 15.5px;
+  padding: 9px 18px;
+}
+#help ul { margin: 0 0 6px; padding-left: 20px; line-height: 1.62; font-size: 15.5px; }
+#day-end { text-align: center; width: 460px; }
+#day-end-stats { font-size: 17px; line-height: 1.7; }
+#day-end-stats b { color: #ffd88a; }
+
+#toast {
+  position: absolute;
+  left: 50%;
+  top: 86px;
+  transform: translateX(-50%);
+  background: rgba(24, 34, 50, 0.92);
+  border: 1px solid #ffd88a;
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-size: 16.5px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+#sr-status {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
